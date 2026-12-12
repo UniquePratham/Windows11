@@ -1,3 +1,23 @@
+// ---------------------------------------------------------------------------
+// Open-on-double-tap
+// Desktop icons used to open on 'dblclick' only. A touch screen does not
+// reliably fire dblclick, so the icons could not be opened on a phone. This
+// accepts a real double-click, or two taps within 400ms.
+// ---------------------------------------------------------------------------
+function onOpen(el, handler) {
+    let lastTap = 0;
+    el.addEventListener('dblclick', handler);
+    el.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse') return; // dblclick already covers it
+        const now = Date.now();
+        if (now - lastTap < 400) {
+            lastTap = 0;
+            handler();
+        } else {
+            lastTap = now;
+        }
+    });
+}
 const startButton = document.getElementById('Button2');
 const startMenu = document.getElementsByClassName('startMenu')[0];
 const notePadButton = document.getElementById('Button7');
@@ -22,7 +42,7 @@ startButton.addEventListener('click', () => {
             calCulatorButton.style.display = 'block';
             powerButton.style.display = 'block';
         }, 500);
-        calCulatorButton.addEventListener('dblclick', () => {
+        onOpen(calCulatorButton, () => {
             startMenu.style.bottom = "-650px";
             notePadButton.style.display = 'none';
             calCulatorButton.style.display = 'none';
@@ -39,7 +59,7 @@ startButton.addEventListener('click', () => {
                 calCulatorCancelButton.style.display = 'none';
             }, 150);
         })
-        notePadButton.addEventListener('dblclick', () => {
+        onOpen(notePadButton, () => {
             startMenu.style.bottom = "-650px";
             notePadButton.style.display = 'none';
             calCulatorButton.style.display = 'none';
@@ -83,7 +103,7 @@ const fileExplorer = document.getElementsByTagName('body')[0];
 const video = document.getElementsByTagName('video')[0];
 const desktopIcons = document.getElementsByClassName('desktopIcons')[0];
 const cancelButton = document.getElementById('Button5');
-fileExplorerButton.addEventListener('dblclick', () => {
+onOpen(fileExplorerButton, () => {
     fileExplorer.style.backgroundImage = "url('../myImages/fileExplorer.png')";
     fileExplorer.style.backgroundSize = 'cover';
     video.style.display = 'none';
